@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ամանորյա մարաթոն 2027</title>
+<meta name="claude:search" content="Հայերեն Ամանորյա խաղ վեց իրար հաջորդող փուլերով՝ բռնել ուտելիքը, խփել մկներին, հիշողության քարտեր, աշտարակ, շամպայն և թռիչք։ Հավաքում ես միավորներ և մրցում ընտանիքի հետ։">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Noto Sans Armenian",sans-serif;background:#14123d;color:#fff;display:flex;justify-content:center;align-items:center;overflow:hidden;user-select:none}
+#wrap{position:relative;width:min(100%,calc((100vh - 16px) * 360 / 520),480px)}
+canvas{width:100%;display:block;touch-action:none;border-radius:20px;background:linear-gradient(#2d2878,#17143f)}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:16px;background:#14123dee;border-radius:20px}
+h1{font-size:28px;color:#ffd84d;line-height:1.3}
+p{font-size:17px;line-height:1.7;white-space:pre-line}
+button{font:900 19px "Noto Sans Armenian",sans-serif;border:0;border-radius:40px;padding:14px 32px;background:#ff4f7b;color:#fff;box-shadow:0 6px 0 #a8214a;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="wrap">
+<canvas id="c" width="360" height="520"></canvas>
+<div id="panel"><h1 id="h">Ամանորյա մարաթոն 2027 🎄</h1><p id="p">6 փուլ, ամեն մեկը նոր խաղ։
+Ամեն փուլում ունես 3 կյանք ❤️
+Հավաքիր ամենաշատ միավորը 🏆</p><button id="b">Սկսել 🚀</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),c=$("c"),g=c.getContext("2d");
+const R=(a,b)=>a+Math.random()*(b-a);
+let lv=0,n=0,lives=3,score=0,start=0,on=false,s={},last=0,audio;
+function beep(f,d=.1){try{audio=audio||new AudioContext();const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.frequency.value=f;v.gain.setValueAtTime(.15,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(audio.destination);o.start();o.stop(t+d)}catch(e){}}
+function txt(t,x,y,size=36,color="#fff"){g.font=`900 ${size}px "Noto Sans Armenian",sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillStyle=color;g.fillText(t,x,y)}
+function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+function good(){n++;score+=10*(lv+1);beep(700+n*20)}
+function bad(){lives--;beep(150,.3)}
+const levels=[
+{name:"Տոլմայի անձրև 🥬",help:"Մատով շարժիր կաթսան։\nԲռնիր կաղամբն ու միսը, փախիր գուլպայից 🧦",goal:25,
+init(){s={x:180,items:[],t:0}},
+move(x){s.x=x},
+step(dt){s.t-=dt;if(s.t<0){s.t=.45;s.items.push({x:R(30,330),y:40,v:R(160,260)+n*5,e:Math.random()<.3?"🧦":Math.random()<.5?"🥬":"🍖"})}
+s.items.forEach(i=>{i.y+=i.v*dt;txt(i.e,i.x,i.y);if(i.y>440&&i.y<490&&Math.abs(i.x-s.x)<40){i.y=999;i.e==="🧦"?bad():good()}});s.items=s.items.filter(i=>i.y<540);txt("🍲",s.x,475,64)}},
+{name:"Մկները սեղանին 🐭",help:"Խփիր մկներին, քանի դեռ պանիրը չեն տարել։\nՏատիկին չխփես 👵",goal:25,
+init(){s={list:[],t:0}},
+tap(x,y){const m=s.list.find(m=>Math.hypot(m.x-x,m.y-y)<50);if(!m)return;s.list.splice(s.list.indexOf(m),1);m.e==="🐭"?good():bad()},
+step(dt){for(let i=0;i<9;i++){g.beginPath();g.ellipse(70+i%3*110,175+Math.floor(i/3)*130,45,18,0,0,7);g.fillStyle="#0007";g.fill()}
+s.t-=dt;if(s.t<0){s.t=Math.max(.35,.75-n*.015);const i=Math.floor(R(0,9)),x=70+i%3*110,y=150+Math.floor(i/3)*130;if(!s.list.some(m=>m.x===x&&m.y===y))s.list.push({x,y,life:Math.max(.7,1.3-n*.02),e:Math.random()<.25?"👵":"🐭"})}
+s.list.forEach(m=>{m.life-=dt;txt(m.e,m.x,m.y,56)});s.list=s.list.filter(m=>m.life>0)}},
+{name:"Հիշողության սեղան 🍊",help:"Գտիր 8 զույգերը 75 վայրկյանում ⏱️",goal:8,
+init(){const e=["🍊","🍾","🎄","🎁","🍫","🐐","⛄","🥂"];s={cards:[...e,...e].sort(()=>Math.random()-.5).map((e,i)=>({e,x:5+i%4*90,y:90+Math.floor(i/4)*100})),open:[],wait:0,time:75}},
+tap(x,y){const k=s.cards.find(k=>x>k.x&&x<k.x+80&&y>k.y&&y<k.y+90);if(!k||k.done||s.wait>0||s.open.includes(k))return;s.open.push(k);beep(500);if(s.open.length<2)return;const[a,b]=s.open;if(a.e===b.e){a.done=b.done=true;s.open=[];good()}else s.wait=.7},
+step(dt){s.time-=dt;if(s.wait>0){s.wait-=dt;if(s.wait<=0)s.open=[]}s.cards.forEach(k=>{const up=k.done||s.open.includes(k);box(k.x,k.y,80,90,up?"#fff":"#ff4f7b");txt(up?k.e:"❄️",k.x+40,k.y+45)});txt("⏱️ "+Math.ceil(s.time),180,62,22);if(s.time<=0)lives=0}},
+{name:"Գաթայի աշտարակ 🏰",help:"Հպիր էկրանին, որ հարկը դնես։\nՀավաքիր 15 հարկ",goal:15,
+init(){s={stack:[{x:80,w:200}],x:0,d:1}},
+tap(){const t=s.stack[s.stack.length-1],l=Math.max(s.x,t.x),r=Math.min(s.x+t.w,t.x+t.w);if(r-l<8){bad();return}s.stack.push({x:l,w:r-l});s.x=0;s.d=1;good()},
+step(dt){const t=s.stack[s.stack.length-1];s.x+=s.d*(170+n*14)*dt;if(s.x>360-t.w)s.d=-1;if(s.x<0)s.d=1;s.stack.slice(-9).forEach((b,i)=>box(b.x,480-i*34,b.w,31,`hsl(${30+i*7} 80% 55%)`));box(s.x,480-Math.min(s.stack.length,9)*34,t.w,31,"#ffd84d")}},
+{name:"Շամպայնի վարպետ 🍾",help:"Հպիր, երբ սլաքը կանաչ հատվածում է։\nԱմեն անգամ ավելի արագ 😈",goal:10,
+init(){s={p:0,z:180,pop:0}},
+tap(){const w=90-n*6;if(Math.abs(180+Math.sin(s.p)*150-s.z)<w/2){good();s.pop=.5;s.z=R(80,280)}else bad()},
+step(dt){s.p+=dt*(2.2+n*.28);s.pop-=dt;const w=90-n*6;box(30,330,300,40,"#fff3");box(s.z-w/2,330,w,40,"#3ddc84");box(177+Math.sin(s.p)*150,315,6,70,"#ffd84d");txt(s.pop>0?"🎉🍾🎉":"🍾",180,190,90)}},
+{name:"Ձմեռ պապի թռիչք 🎅",help:"Հպիր, որ թռչի։\nԱնցիր 15 ծխնելույզ",goal:15,
+init(){s={y:250,v:0,p:[],t:0}},
+tap(){s.v=-290;beep(300,.05)},
+step(dt){s.v+=850*dt;s.y+=s.v*dt;s.t-=dt;if(s.t<0){s.t=1.7;s.p.push({x:390,h:R(70,260)})}
+let hit=s.y>510||s.y<0;s.p.forEach(p=>{p.x-=150*dt;box(p.x,0,50,p.h,"#c0453b");box(p.x,p.h+175,50,520,"#c0453b");if(Math.abs(p.x+25-80)<38&&(s.y-15<p.h||s.y+15>p.h+175))hit=true;if(!p.ok&&p.x<30){p.ok=true;good()}});s.p=s.p.filter(p=>p.x>-60);txt("🎅",80,s.y,40);if(hit){bad();s.y=250;s.v=-200;s.p=[];s.t=1}}}];
+function panel(h,p,b,go){on=false;$("h").textContent=h;$("p").textContent=p;$("b").textContent=b;$("panel").style.display="flex";$("b").onclick=go}
+function intro(){const l=levels[lv];panel(`Փուլ ${lv+1}/6\n${l.name}`,l.help,"Խաղալ ▶️",()=>{n=0;lives=3;l.init();$("panel").style.display="none";on=true})}
+function end(){if(lives<=0){panel("Վա՜յ, տանուլ տվիր 😂","Ոչինչ, նորից փորձիր։\nՄիավորներդ՝ "+score,"Կրկնել 🔁",intro);return}
+lv++;score+=lives*50;[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*120));
+if(lv<6){panel("Հաղթեցիր 🎉","Միավորներ՝ "+score,"Հաջորդ փուլը 👉",intro);return}
+on=false;$("panel").style.display="none";fin=.001;sparks=[];boom=0;[523,523,659,523,784,740,659,784,880,1046].forEach((f,i)=>setTimeout(()=>beep(f,.35),i*260))}
+let fin=0,boom=0,sparks=[];
+function finale(dt){fin+=dt;boom-=dt;g.clearRect(0,0,360,520);if(boom<0){boom=.45;const x=R(50,310),y=R(50,250),h=R(0,360);for(let i=0;i<40;i++){const a=i/40*7,v=R(40,130);sparks.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,l:1.4,h})}beep(R(90,160),.15)}
+sparks.forEach(p=>{p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy+=60*dt;p.l-=dt;g.globalAlpha=Math.max(p.l,0);box(p.x,p.y,4,4,`hsl(${p.h} 95% 65%)`)});g.globalAlpha=1;sparks=sparks.filter(p=>p.l>0);
+for(let i=0;i<40;i++)txt("❄",(i*97+Math.sin(fin+i)*20+360)%360,(i*53+fin*(30+i%5*10))%520,10+i%3*4,"#fff8");
+const k=Math.min(fin/1.2,1),pulse=1+Math.sin(fin*4)*.07;txt("2027",180,-60+170*k,92*pulse,"#ffd84d");
+const sx=-60+240*Math.min(fin/2,1);txt("🎅",sx,270+Math.sin(fin*5)*10,110);txt("🎁",sx+85,305+Math.sin(fin*5+1)*8,46);txt("🎄",35,470,64);txt("🎄",325,470,64);
+if(fin>2){g.fillStyle="#fff";g.beginPath();g.roundRect(20,345,320,95,24);g.fill();const m=fin<5?["Շնորհավոր Նոր","2027 տարի! 🎉"]:fin<8?["Մաղթում եմ առողջություն","ու շատ ծիծաղ ❤️"]:["Լավ մախտանքա","ու հաջողություն! 🍀"];txt(m[0],180,375,22,"#c4215a");txt(m[1],180,410,22,"#c4215a")}
+if(fin>9){txt("🏆 "+score+" միավոր",180,478,18,"#ffd84d");txt("Հպիր՝ նորից խաղալու",180,504,14)}}
+function begin(){lv=0;score=0;start=Date.now();intro()}
+$("b").onclick=begin;
+function pos(e){const r=c.getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*520/r.height]}
+c.onpointerdown=e=>{if(fin>9){fin=0;begin();return}if(!on)return;const[x,y]=pos(e),l=levels[lv];if(l.move)l.move(x);if(l.tap)l.tap(x,y)};
+c.onpointermove=e=>{if(on&&levels[lv].move)levels[lv].move(pos(e)[0])};
+function loop(t){const dt=Math.min((t-last)/1000,.04);last=t;if(fin)finale(dt);if(on){g.clearRect(0,0,360,520);levels[lv].step(dt);box(0,0,360,40,"#0006");txt("❤️".repeat(Math.max(lives,0)),55,21,18);txt(`${n}/${levels[lv].goal}`,180,21,20,"#ffd84d");txt("🏆 "+score,300,21,18);if(n>=levels[lv].goal||lives<=0)end()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
